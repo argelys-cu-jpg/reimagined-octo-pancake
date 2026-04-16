@@ -1,0 +1,730 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CookUnity /our-menu — A/B Testing Plan</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Playfair+Display:wght@700;900&family=Source+Serif+4:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
+<style>
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+:root {
+  --ink: #1a1a18; --muted: #5a5a56; --faint: #9a9a94;
+  --surf: #ffffff; --surf2: #f5f4f0; --surf3: #eeedea;
+  --border: rgba(0,0,0,0.10); --border2: rgba(0,0,0,0.20);
+  --accent: #D85A30; --al: #FAECE7; --am: #F0997B;
+  --teal: #1D9E75; --tl: #E1F5EE;
+  --blue: #185FA5; --bl: #E6F1FB;
+  --amber: #BA7517; --aml: #FAEEDA;
+  --green: #3B6D11; --gl: #EAF3DE;
+  --red: #A32D2D; --rl: #FCEBEB;
+  --purple: #534AB7; --pl: #EEEDFE;
+  --mono: 'IBM Plex Mono', monospace;
+  --display: 'Playfair Display', serif;
+  --body: 'Source Serif 4', serif;
+  --r: 8px; --rl2: 12px;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --ink: #e8e6de; --muted: #a0a098; --faint: #6a6a62;
+    --surf: #1e1e1c; --surf2: #272724; --surf3: #2e2e2a;
+    --border: rgba(255,255,255,0.09); --border2: rgba(255,255,255,0.18);
+    --al: rgba(216,90,48,0.15); --tl: rgba(29,158,117,0.15);
+    --bl: rgba(24,95,165,0.15); --aml: rgba(186,117,23,0.15);
+    --gl: rgba(59,109,17,0.15); --rl: rgba(163,45,45,0.15);
+    --pl: rgba(83,74,183,0.15);
+  }
+}
+body { font-family: var(--body); background: var(--surf3); color: var(--ink); }
+.wrap { max-width: 960px; margin: 0 auto; padding: 2rem 1.5rem 5rem; }
+.hdr { margin-bottom: 2rem; padding-bottom: 1.5rem; border-bottom: 0.5px solid var(--border2); }
+.wordmark { font-family: var(--mono); font-size: 11px; letter-spacing: 0.09em; text-transform: uppercase; color: var(--accent); margin-bottom: 8px; display: flex; align-items: center; gap: 6px; }
+.wordmark::before { content: ''; width: 7px; height: 7px; background: var(--accent); border-radius: 50%; display: inline-block; }
+.hdr h1 { font-family: var(--display); font-size: 30px; font-weight: 900; line-height: 1.1; margin-bottom: 8px; }
+.hdr p { font-size: 14px; color: var(--muted); max-width: 680px; line-height: 1.65; }
+.hdr-meta { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 10px; }
+.meta-pill { font-family: var(--mono); font-size: 10px; letter-spacing: 0.06em; background: var(--surf2); border: 0.5px solid var(--border2); border-radius: 4px; padding: 3px 9px; color: var(--faint); }
+.meta-pill.hot { background: var(--rl); color: var(--red); border-color: #F7C1C1; }
+
+.nav { display: flex; gap: 4px; flex-wrap: wrap; margin-bottom: 2rem; }
+.nb { font-family: var(--mono); font-size: 11px; font-weight: 500; letter-spacing: 0.05em; text-transform: uppercase; padding: 5px 13px; border-radius: 4px; border: 0.5px solid var(--border2); background: var(--surf); color: var(--muted); cursor: pointer; transition: all 0.12s; white-space: nowrap; }
+.nb:hover { background: var(--surf2); color: var(--ink); }
+.nb.active { background: var(--accent); border-color: var(--accent); color: #fff; }
+
+.sec { display: none; }
+.sec.on { display: block; }
+.ey { font-family: var(--mono); font-size: 11px; letter-spacing: 0.09em; text-transform: uppercase; color: var(--accent); margin-bottom: 6px; }
+.st { font-family: var(--display); font-size: 25px; font-weight: 700; line-height: 1.2; margin-bottom: 6px; }
+.ss { font-size: 14px; color: var(--muted); line-height: 1.65; margin-bottom: 1.75rem; }
+h3 { font-family: var(--mono); font-size: 11px; font-weight: 500; letter-spacing: 0.07em; text-transform: uppercase; color: var(--ink); margin-bottom: 0.75rem; }
+p { font-size: 14px; color: var(--muted); line-height: 1.75; margin-bottom: 0.75rem; }
+p:last-child { margin-bottom: 0; }
+strong { font-weight: 500; }
+.card { background: var(--surf); border: 0.5px solid var(--border); border-radius: var(--rl2); padding: 1.1rem 1.4rem; margin-bottom: 0.875rem; }
+.ca { border-left: 3px solid var(--accent); }
+.ct { border-left: 3px solid var(--teal); }
+.cb { border-left: 3px solid var(--blue); }
+.cg { border-left: 3px solid var(--green); }
+.cr { border-left: 3px solid var(--red); }
+.cp { border-left: 3px solid var(--purple); }
+
+.ins { border: 0.5px solid var(--border2); border-left: 3px solid var(--accent); border-radius: 0 var(--r) var(--r) 0; padding: 0.875rem 1.125rem; margin-bottom: 1rem; background: var(--surf); }
+.ins.ig { border-left-color: var(--green); background: var(--gl); }
+.ins.ib { border-left-color: var(--blue); background: var(--bl); }
+.ins.iw { border-left-color: var(--red); background: var(--rl); }
+.ins.ia { border-left-color: var(--amber); background: var(--aml); }
+.ins-l { font-family: var(--mono); font-size: 10px; text-transform: uppercase; letter-spacing: 0.07em; color: var(--accent); margin-bottom: 4px; }
+.ins.ig .ins-l { color: var(--green); }
+.ins.ib .ins-l { color: var(--blue); }
+.ins.iw .ins-l { color: var(--red); }
+.ins.ia .ins-l { color: var(--amber); }
+.ins p { font-size: 13px; color: var(--ink); line-height: 1.65; margin: 0; }
+
+.sg { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; margin-bottom: 1.5rem; }
+.stat { background: var(--surf2); border-radius: var(--r); padding: 0.875rem 1rem; }
+.sl { font-family: var(--mono); font-size: 10px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--faint); margin-bottom: 5px; }
+.sv { font-family: var(--display); font-size: 20px; font-weight: 700; color: var(--ink); margin-bottom: 2px; line-height: 1; }
+.sb { font-size: 11px; color: var(--muted); line-height: 1.4; }
+.s-g { background: var(--gl); }
+.s-g .sl { color: #2a5009; } .s-g .sv { color: var(--green); }
+.s-b { background: var(--bl); }
+.s-b .sl { color: #0a3d6e; } .s-b .sv { color: var(--blue); }
+.s-a { background: var(--aml); }
+.s-a .sl { color: #6a3a07; } .s-a .sv { color: var(--amber); }
+.s-r { background: var(--rl); }
+.s-r .sl { color: #7a2020; } .s-r .sv { color: var(--red); }
+.s-p { background: var(--pl); }
+.s-p .sl { color: #2a2070; } .s-p .sv { color: var(--purple); }
+
+.tw { background: var(--surf); border: 0.5px solid var(--border); border-radius: var(--rl2); overflow: hidden; margin-bottom: 1.25rem; overflow-x: auto; }
+table { width: 100%; border-collapse: collapse; font-size: 13px; min-width: 560px; }
+thead th { font-family: var(--mono); font-size: 10px; font-weight: 500; text-transform: uppercase; letter-spacing: 0.06em; color: var(--faint); text-align: left; padding: 8px 12px; border-bottom: 0.5px solid var(--border2); background: var(--surf2); }
+tbody td { padding: 10px 12px; border-bottom: 0.5px solid var(--border); color: var(--muted); vertical-align: top; font-size: 13px; }
+tbody tr:last-child td { border-bottom: none; }
+tbody tr:hover { background: var(--surf2); }
+td.nm { font-family: var(--mono); font-size: 12px; color: var(--ink); white-space: nowrap; }
+
+.wave { background: var(--surf); border: 0.5px solid var(--border); border-radius: var(--rl2); margin-bottom: 1.2rem; overflow: hidden; }
+.wave-hdr { padding: 0.95rem 1.2rem; border-bottom: 0.5px solid var(--border); display: flex; gap: 10px; align-items: flex-start; flex-wrap: wrap; }
+.wave-num { font-family: var(--mono); font-size: 11px; color: var(--accent); letter-spacing: 0.08em; text-transform: uppercase; }
+.wave-hdr h4 { font-family: var(--display); font-size: 18px; font-weight: 700; color: var(--ink); margin-bottom: 3px; }
+.wave-sub { font-size: 12px; color: var(--muted); line-height: 1.5; }
+.wave-badges { margin-left: auto; display: flex; gap: 6px; flex-wrap: wrap; }
+.badge { display: inline-block; font-family: var(--mono); font-size: 10px; padding: 2px 7px; border-radius: 3px; font-weight: 500; }
+.b-pri { background: var(--rl); color: var(--red); }
+.b-mid { background: var(--aml); color: var(--amber); }
+.b-low { background: var(--bl); color: var(--blue); }
+.b-go { background: var(--gl); color: var(--green); }
+.wave-body { padding: 1rem 1.125rem 1.125rem; }
+
+.exp { background: var(--surf2); border-radius: var(--r); padding: 0.875rem 0.95rem; margin-bottom: 10px; border-left: 2px solid var(--border2); }
+.exp.a { border-left-color: var(--accent); }
+.exp.b { border-left-color: var(--blue); }
+.exp.c { border-left-color: var(--green); }
+.exp h5 { font-family: var(--display); font-size: 15px; color: var(--ink); margin-bottom: 6px; }
+.exp-meta { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 8px; }
+.exp-copy { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 8px; }
+.copybox { background: var(--surf); border: 0.5px solid var(--border); border-radius: 8px; padding: 10px; }
+.copybox .lbl { font-family: var(--mono); font-size: 10px; letter-spacing: 0.06em; text-transform: uppercase; color: var(--faint); margin-bottom: 4px; }
+.copybox p { font-size: 12px; line-height: 1.55; margin: 0; color: var(--muted); }
+.copybox p strong { color: var(--ink); }
+.exp-notes { display: grid; grid-template-columns: 1.1fr 1fr 1fr; gap: 10px; }
+.note { background: var(--surf); border-radius: 8px; border: 0.5px solid var(--border); padding: 10px; }
+.note .nl { font-family: var(--mono); font-size: 10px; color: var(--faint); text-transform: uppercase; letter-spacing: 0.06em; margin-bottom: 4px; }
+.note p { font-size: 12px; line-height: 1.55; margin: 0; color: var(--muted); }
+
+.audit-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 1.25rem; }
+.audit-box { background: var(--surf); border: 0.5px solid var(--border); border-radius: var(--r); padding: 1rem 1.125rem; }
+.audit-box h4 { font-family: var(--display); font-size: 15px; color: var(--ink); margin-bottom: 6px; }
+.item { font-size: 12px; color: var(--muted); padding-left: 14px; position: relative; margin-bottom: 4px; line-height: 1.55; }
+.item::before { position: absolute; left: 0; font-family: var(--mono); }
+.item.good::before { content: '✓'; color: var(--green); }
+.item.bad::before { content: '✗'; color: var(--red); }
+.item.meh::before { content: '~'; color: var(--amber); }
+
+.gate { display: flex; gap: 14px; padding: 10px 0; border-bottom: 0.5px solid var(--border); }
+.gate:last-child { border-bottom: none; }
+.gate-date { min-width: 78px; flex-shrink: 0; font-family: var(--mono); font-size: 11px; color: var(--ink); padding-top: 2px; }
+.gate-body h4 { font-family: var(--display); font-size: 15px; color: var(--ink); margin-bottom: 3px; }
+.gate-body p { font-size: 12px; line-height: 1.55; margin: 0; color: var(--muted); }
+.gate-tags { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 6px; }
+
+.op { background: var(--surf); border: 1px solid var(--border2); border-radius: var(--rl2); overflow: hidden; }
+.op-hdr { background: var(--accent); padding: 1.25rem 1.5rem; }
+.op-hdr h2 { font-family: var(--display); font-size: 22px; font-weight: 700; color: #fff; margin-bottom: 3px; }
+.op-hdr p { font-size: 12px; color: rgba(255,255,255,0.8); font-family: var(--mono); letter-spacing: 0.04em; margin: 0; }
+.op-grid { display: grid; grid-template-columns: 1fr 1fr; }
+.op-cell { padding: 0.875rem 1.125rem; border-right: 0.5px solid var(--border); border-bottom: 0.5px solid var(--border); }
+.op-cell:nth-child(2n) { border-right: none; }
+.op-cell:nth-last-child(-n+2) { border-bottom: none; }
+.op-cell.full { grid-column: 1 / -1; border-right: none; }
+.op-cl { font-family: var(--mono); font-size: 10px; text-transform: uppercase; letter-spacing: 0.08em; color: var(--accent); margin-bottom: 7px; }
+.oi { font-size: 12px; color: var(--muted); padding-left: 13px; position: relative; margin-bottom: 3px; line-height: 1.55; }
+.oi::before { content: '—'; position: absolute; left: 0; color: var(--faint); font-family: var(--mono); }
+.op-foot { padding: 0.875rem 1.125rem; background: var(--surf2); border-top: 0.5px solid var(--border); }
+.op-foot p { font-size: 12px; color: var(--muted); margin: 0; line-height: 1.65; }
+
+@media (max-width: 760px) {
+  .exp-copy, .exp-notes, .audit-grid, .op-grid { grid-template-columns: 1fr; }
+  .op-cell { border-right: none !important; }
+  .op-cell:nth-last-child(-n+2) { border-bottom: 0.5px solid var(--border); }
+  .op-cell:last-child { border-bottom: none; }
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header class="hdr">
+  <div class="wordmark">CookUnity — /our-menu</div>
+  <h1>A/B Testing Plan</h1>
+  <p>Actionable test roadmap to move /our-menu from a menu catalog to a decision engine. Built to hit the conservative 0.45% checkout CVR target, push toward 0.47% if needed, and reduce September concentration risk.</p>
+  <div class="hdr-meta">
+    <span class="meta-pill hot">Load-bearing for Sep target</span>
+    <span class="meta-pill">Path 2 — direct conversion</span>
+    <span class="meta-pill">Primary KPI: checkout CVR</span>
+    <span class="meta-pill">Target: 0.32% → 0.45% → 0.47%</span>
+  </div>
+</header>
+
+<nav class="nav">
+  <button class="nb active" onclick="show('overview')">Overview</button>
+  <button class="nb" onclick="show('diagnosis')">Diagnosis</button>
+  <button class="nb" onclick="show('roadmap')">Test roadmap</button>
+  <button class="nb" onclick="show('experiments')">Experiments</button>
+  <button class="nb" onclick="show('protocol')">Protocol</button>
+  <button class="nb" onclick="show('gates')">Decision gates</button>
+  <button class="nb" onclick="show('summary')">Summary</button>
+</nav>
+
+<div class="sec on" id="overview">
+  <div class="ey">Strategic context</div>
+  <h2 class="st">Why this page matters</h2>
+  <p class="ss">/our-menu is the most important organic landing page in the plan. This is not a cosmetic testing program. It is the primary mechanism for protecting the September target.</p>
+
+  <div class="sg">
+    <div class="stat s-r"><div class="sl">Current CVR</div><div class="sv">0.32%</div><div class="sb">session → checkout</div></div>
+    <div class="stat s-g"><div class="sl">Plan target</div><div class="sv">0.45%</div><div class="sb">minimum success threshold</div></div>
+    <div class="stat s-b"><div class="sl">Stretch target</div><div class="sv">0.47%</div><div class="sb">closes Sep gap</div></div>
+    <div class="stat s-a"><div class="sl">Traffic</div><div class="sv">~60K</div><div class="sb">sessions / 60 days</div></div>
+    <div class="stat s-p"><div class="sl">Projected impact</div><div class="sv">3,531</div><div class="sb">trials / year at 0.45%</div></div>
+  </div>
+
+  <div class="ins iw">
+    <div class="ins-l">What is actually at stake</div>
+    <p>/our-menu accounts for roughly 82–86% of projected initiative impact in the integrated plan. Without this page lifting, the conservative September target is exposed. The page needs to do one job better than it does today: move high-intent organic visitors into checkout, not just into browsing.</p>
+  </div>
+
+  <div class="card ca">
+    <h3>Primary recommendation</h3>
+    <p>Run this as a <strong>wave-based program</strong>, not as disconnected A/B ideas. Wave 1 improves the first impression and price/value framing. Wave 2 converts menu browsing into commitment. Wave 3 reduces choice friction and pushes for stretch lift. That sequencing gives us a realistic path to 0.45%, with a credible shot at 0.47% if needed.</p>
+  </div>
+
+  <div class="tw">
+    <table>
+      <thead>
+        <tr><th>Wave</th><th>Goal</th><th>Why it matters</th><th>Main KPI</th></tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td class="nm">Wave 1</td>
+          <td>Fix above-the-fold differentiation</td>
+          <td>Today the hero undersells chef authority and asks for ZIP too early</td>
+          <td>Checkout CVR, ZIP starts</td>
+        </tr>
+        <tr>
+          <td class="nm">Wave 2</td>
+          <td>Turn browsing into action</td>
+          <td>The meal grid is strong visually but weak commercially</td>
+          <td>Meal interaction → checkout</td>
+        </tr>
+        <tr>
+          <td class="nm">Wave 3</td>
+          <td>Reduce decision friction</td>
+          <td>If users like the page but stall, choice overload is the likely leak</td>
+          <td>Checkout start rate, CVR</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<div class="sec" id="diagnosis">
+  <div class="ey">What the screenshot says</div>
+  <h2 class="st">Core diagnosis</h2>
+  <p class="ss">The current page is visually premium, but commercially soft. It behaves more like a browseable menu gallery than a conversion page for high-intent organic traffic.</p>
+
+  <div class="audit-grid">
+    <div class="audit-box">
+      <h4>What is working</h4>
+      <div class="item good">Meal photography is strong and varied</div>
+      <div class="item good">Chef attribution exists on cards, even if tiny</div>
+      <div class="item good">Filters and regional tabs create a sense of personalization</div>
+      <div class="item good">The sticky footer offer is visible and persistent</div>
+      <div class="item good">The page does prove breadth of menu</div>
+    </div>
+    <div class="audit-box">
+      <h4>What is hurting conversion</h4>
+      <div class="item bad">Hero copy is generic and competitor-safe</div>
+      <div class="item bad">No price anchor above the fold or on meal cards</div>
+      <div class="item bad">The page asks for ZIP before fully earning intent</div>
+      <div class="item bad">The meal grid is browse-first, not action-first</div>
+      <div class="item bad">Chef authority is present visually but not claimed explicitly</div>
+    </div>
+  </div>
+
+  <div class="ins ib">
+    <div class="ins-l">The strategic read</div>
+    <p>The issue is probably not traffic quality. /our-menu is already a high-intent landing page. The issue is that the page does not clearly answer three questions fast enough: <strong>Why CookUnity over takeout or kits?</strong> <strong>What does this cost?</strong> <strong>What should I do first?</strong> Every test in the roadmap maps back to one of those three questions.</p>
+  </div>
+
+  <div class="tw">
+    <table>
+      <thead>
+        <tr><th>Leak</th><th>Evidence</th><th>What we test against it</th></tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td class="nm">Weak differentiation</td>
+          <td>“Chef-crafted meals delivered weekly” could be any competitor</td>
+          <td>Wave 1 hero tests with chef authority and takeout framing</td>
+        </tr>
+        <tr>
+          <td class="nm">Value opacity</td>
+          <td>Visitors see discount before base price or ongoing value</td>
+          <td>Price anchoring in hero, meal cards, and CTA modules</td>
+        </tr>
+        <tr>
+          <td class="nm">Browse-only menu</td>
+          <td>Meal cards display content but don’t move visitors toward commitment</td>
+          <td>Add-to-box, ratings, and action-oriented card treatments</td>
+        </tr>
+        <tr>
+          <td class="nm">Choice overload</td>
+          <td>Many filters and many meals, little guidance on where to start</td>
+          <td>Starter paths, prebuilt box, and guided defaults</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<div class="sec" id="roadmap">
+  <div class="ey">Prioritized plan</div>
+  <h2 class="st">Three-wave roadmap</h2>
+  <p class="ss">Run these waves in order. The point is not to get a single heroic winner. The point is to stack improvements in the order most likely to protect September.</p>
+
+  <div class="wave">
+    <div class="wave-hdr">
+      <div>
+        <div class="wave-num">Wave 1</div>
+        <h4>Above-the-fold rewrite</h4>
+        <div class="wave-sub">Goal: unlock the biggest share of lift by improving first impression, differentiation, and value framing.</div>
+      </div>
+      <div class="wave-badges">
+        <span class="badge b-pri">Highest leverage</span>
+        <span class="badge b-go">Run first</span>
+      </div>
+    </div>
+    <div class="wave-body">
+      <p><strong>What changes:</strong> hero headline, subhead, CTA language, and visible price/value cues.</p>
+      <p><strong>Why first:</strong> the current hero undersells the brand moat and creates friction before conviction. If we do not improve this, downstream section wins will be capped.</p>
+      <p><strong>Success threshold:</strong> +15% is directionally good, +25% means ship, +30%+ means this wave is carrying the plan.</p>
+    </div>
+  </div>
+
+  <div class="wave">
+    <div class="wave-hdr">
+      <div>
+        <div class="wave-num">Wave 2</div>
+        <h4>Menu to conversion bridge</h4>
+        <div class="wave-sub">Goal: make the menu grid feel like a shopping experience, not a gallery.</div>
+      </div>
+      <div class="wave-badges">
+        <span class="badge b-mid">High value</span>
+      </div>
+    </div>
+    <div class="wave-body">
+      <p><strong>What changes:</strong> meal card actions, trust signals, filter language, and clearer commercial prompts.</p>
+      <p><strong>Why second:</strong> once the page earns intent better at the top, we need the menu itself to carry visitors toward commitment.</p>
+      <p><strong>Success threshold:</strong> +10–15% on top of Wave 1 is a strong result.</p>
+    </div>
+  </div>
+
+  <div class="wave">
+    <div class="wave-hdr">
+      <div>
+        <div class="wave-num">Wave 3</div>
+        <h4>Decision simplification</h4>
+        <div class="wave-sub">Goal: reduce choice fatigue and push from a solid win to the stretch target.</div>
+      </div>
+      <div class="wave-badges">
+        <span class="badge b-low">Stretch wave</span>
+      </div>
+    </div>
+    <div class="wave-body">
+      <p><strong>What changes:</strong> guided entry points, default meal sets, and simplified paths to first checkout.</p>
+      <p><strong>Why third:</strong> this is where we squeeze more lift from visitors who like the proposition but hesitate once choice complexity kicks in.</p>
+      <p><strong>Success threshold:</strong> enough incremental lift to move from 0.45% to 0.47%, or to create buffer if Wave 1 underdelivers slightly.</p>
+    </div>
+  </div>
+</div>
+
+<div class="sec" id="experiments">
+  <div class="ey">Concrete tests</div>
+  <h2 class="st">Experiment queue</h2>
+  <p class="ss">This is the practical testing backlog. Each experiment is written so it can be handed directly to design, growth, and engineering.</p>
+
+  <div class="exp a">
+    <h5>Experiment 1 — Hero: chef authority + speed</h5>
+    <div class="exp-meta">
+      <span class="badge b-pri">Wave 1</span>
+      <span class="badge b-go">Expected lift: +15–25%</span>
+      <span class="badge b-low">Effort: low</span>
+    </div>
+    <div class="exp-copy">
+      <div class="copybox">
+        <div class="lbl">Control</div>
+        <p><strong>Headline:</strong> Chef-crafted meals delivered weekly<br><strong>Subhead:</strong> Generic freshness/variety line<br><strong>CTA:</strong> Order Now</p>
+      </div>
+      <div class="copybox">
+        <div class="lbl">Variant</div>
+        <p><strong>Headline:</strong> 10,000 hours of culinary mastery. Ready in 2 minutes.<br><strong>Subhead:</strong> Meals from award-winning chefs—fully prepared, never a kit. From $12 per meal after your intro offer.<br><strong>CTA:</strong> See this week’s menu</p>
+      </div>
+    </div>
+    <div class="exp-notes">
+      <div class="note"><div class="nl">Hypothesis</div><p>Specific chef authority + clear convenience + price context will outperform generic hero language because it answers value before asking for ZIP.</p></div>
+      <div class="note"><div class="nl">Primary metric</div><p>Checkout CVR. Secondary: ZIP start rate, signup start rate, hero CTA clicks.</p></div>
+      <div class="note"><div class="nl">Why this is justified</div><p>Chef authority is the top differentiator in the copy system, and price/value is a known friction point in the growth plan.</p></div>
+    </div>
+  </div>
+
+  <div class="exp b">
+    <h5>Experiment 2 — Hero: takeout replacement framing</h5>
+    <div class="exp-meta">
+      <span class="badge b-pri">Wave 1</span>
+      <span class="badge b-go">Expected lift: +10–20%</span>
+      <span class="badge b-low">Effort: low</span>
+    </div>
+    <div class="exp-copy">
+      <div class="copybox">
+        <div class="lbl">Control</div>
+        <p><strong>Frame:</strong> premium meal delivery</p>
+      </div>
+      <div class="copybox">
+        <div class="lbl">Variant</div>
+        <p><strong>Headline:</strong> The taste of waiting 45 minutes for a table. Ready in 2.<br><strong>Subhead:</strong> Skip takeout, skip cooking, and still eat meals from world-class chefs.<br><strong>CTA:</strong> Replace your next takeout</p>
+      </div>
+    </div>
+    <div class="exp-notes">
+      <div class="note"><div class="nl">Hypothesis</div><p>If organic visitors are really comparing us against takeout behavior, not just competitor sites, this framing will convert better than category language.</p></div>
+      <div class="note"><div class="nl">Primary metric</div><p>Checkout CVR and CTA clickthrough.</p></div>
+      <div class="note"><div class="nl">Why this is justified</div><p>The HVC research and brand messaging both position CookUnity as the smarter alternative to takeout.</p></div>
+    </div>
+  </div>
+
+  <div class="exp c">
+    <h5>Experiment 3 — Menu-first version</h5>
+    <div class="exp-meta">
+      <span class="badge b-mid">Wave 1 / 2</span>
+      <span class="badge b-go">Expected lift: +20–35%</span>
+      <span class="badge b-low">Effort: medium</span>
+    </div>
+    <div class="exp-copy">
+      <div class="copybox">
+        <div class="lbl">Control</div>
+        <p>Lifestyle hero first, menu second.</p>
+      </div>
+      <div class="copybox">
+        <div class="lbl">Variant</div>
+        <p><strong>Top module:</strong> 300+ meals this week + top filters + first meal row above the fold.<br><strong>Headline:</strong> Pick your meals for the week.<br><strong>CTA:</strong> Start building your box</p>
+      </div>
+    </div>
+    <div class="exp-notes">
+      <div class="note"><div class="nl">Hypothesis</div><p>High-intent /our-menu visitors may not need a brand story first. Showing product immediately may reduce friction and increase action.</p></div>
+      <div class="note"><div class="nl">Primary metric</div><p>Checkout CVR, meal card interactions, scroll depth.</p></div>
+      <div class="note"><div class="nl">Why this is justified</div><p>/our-menu is not the homepage. Users already chose the menu page; intent may be more browse-to-buy than learn-to-buy.</p></div>
+    </div>
+  </div>
+
+  <div class="exp a">
+    <h5>Experiment 4 — Add to box on meal cards</h5>
+    <div class="exp-meta">
+      <span class="badge b-mid">Wave 2</span>
+      <span class="badge b-go">Expected lift: +10–15%</span>
+      <span class="badge b-low">Effort: medium</span>
+    </div>
+    <div class="exp-copy">
+      <div class="copybox">
+        <div class="lbl">Control</div>
+        <p>Meal cards are browse-only. No direct action besides viewing more.</p>
+      </div>
+      <div class="copybox">
+        <div class="lbl">Variant</div>
+        <p>Add <strong>Add to box</strong> on each meal card and show a lightweight running cart state.</p>
+      </div>
+    </div>
+    <div class="exp-notes">
+      <div class="note"><div class="nl">Hypothesis</div><p>The menu grid will convert better when it behaves like a shopping surface, not a showcase.</p></div>
+      <div class="note"><div class="nl">Primary metric</div><p>Card interaction rate, checkout starts, checkout CVR.</p></div>
+      <div class="note"><div class="nl">Why this is justified</div><p>The current page lets people admire meals without helping them commit. This is the clearest commercial leak in the grid.</p></div>
+    </div>
+  </div>
+
+  <div class="exp b">
+    <h5>Experiment 5 — Social proof on meals</h5>
+    <div class="exp-meta">
+      <span class="badge b-mid">Wave 2</span>
+      <span class="badge b-go">Expected lift: +5–10%</span>
+      <span class="badge b-low">Effort: medium</span>
+    </div>
+    <div class="exp-copy">
+      <div class="copybox">
+        <div class="lbl">Control</div>
+        <p>Cards show dish + chef only.</p>
+      </div>
+      <div class="copybox">
+        <div class="lbl">Variant</div>
+        <p>Add a trust layer such as <strong>Top dish</strong>, <strong>Most ordered</strong>, or a rating/count if product data is available and credible.</p>
+      </div>
+    </div>
+    <div class="exp-notes">
+      <div class="note"><div class="nl">Hypothesis</div><p>Visitors close to acting need reassurance at the dish level, not just at the page level.</p></div>
+      <div class="note"><div class="nl">Primary metric</div><p>Meal card clickthrough, add-to-box rate, checkout starts.</p></div>
+      <div class="note"><div class="nl">Why this is justified</div><p>When choice volume is high, trust signals help visitors select faster and with more confidence.</p></div>
+    </div>
+  </div>
+
+  <div class="exp c">
+    <h5>Experiment 6 — Guided start module</h5>
+    <div class="exp-meta">
+      <span class="badge b-low">Wave 3</span>
+      <span class="badge b-go">Expected lift: +10–15%</span>
+      <span class="badge b-low">Effort: low</span>
+    </div>
+    <div class="exp-copy">
+      <div class="copybox">
+        <div class="lbl">Control</div>
+        <p>Visitors self-navigate through many tabs and filters.</p>
+      </div>
+      <div class="copybox">
+        <div class="lbl">Variant</div>
+        <p>Add a <strong>Start here</strong> module with paths like <strong>High protein</strong>, <strong>Low calorie</strong>, <strong>Chef favorites</strong>, and <strong>Quick picks</strong>.</p>
+      </div>
+    </div>
+    <div class="exp-notes">
+      <div class="note"><div class="nl">Hypothesis</div><p>Reducing the first decision will reduce analysis paralysis and increase progress toward checkout.</p></div>
+      <div class="note"><div class="nl">Primary metric</div><p>Start-module clicks, checkout starts, CVR.</p></div>
+      <div class="note"><div class="nl">Why this is justified</div><p>The page currently gives many options, but little guidance. High-intent visitors still need help deciding where to begin.</p></div>
+    </div>
+  </div>
+
+  <div class="exp a">
+    <h5>Experiment 7 — Prebuilt starter box</h5>
+    <div class="exp-meta">
+      <span class="badge b-low">Wave 3</span>
+      <span class="badge b-go">Expected lift: +15–25%</span>
+      <span class="badge b-low">Effort: medium</span>
+    </div>
+    <div class="exp-copy">
+      <div class="copybox">
+        <div class="lbl">Control</div>
+        <p>Users start from an empty state and must make all selections.</p>
+      </div>
+      <div class="copybox">
+        <div class="lbl">Variant</div>
+        <p>Load a default 6-meal starter box with copy like <strong>We picked these for you. Swap anything.</strong></p>
+      </div>
+    </div>
+    <div class="exp-notes">
+      <div class="note"><div class="nl">Hypothesis</div><p>The hardest part of a box-building flow is starting. A default state may meaningfully reduce friction.</p></div>
+      <div class="note"><div class="nl">Primary metric</div><p>Checkout start rate and checkout CVR.</p></div>
+      <div class="note"><div class="nl">Why this is justified</div><p>This is the strongest simplification lever in the queue and the best candidate for pushing from 0.45% to 0.47%.</p></div>
+    </div>
+  </div>
+</div>
+
+<div class="sec" id="protocol">
+  <div class="ey">How to run this cleanly</div>
+  <h2 class="st">Test protocol</h2>
+  <p class="ss">The plan only helps if the reads are trustworthy. These are the operating rules.</p>
+
+  <div class="card ca">
+    <h3>Instrumentation requirements</h3>
+    <p>Before any variant launches, event tracking needs to be live for <strong>ZIP entry</strong>, <strong>signup start</strong>, <strong>checkout start</strong>, and <strong>checkout complete</strong>. Without that, we cannot distinguish top-of-funnel improvement from real commercial lift.</p>
+  </div>
+
+  <div class="card ct">
+    <h3>Testing rules</h3>
+    <p>Run <strong>one major variable at a time</strong>. Use a minimum 3-week window unless a variant is clearly harmful. Judge wins primarily on checkout CVR, not softer engagement metrics. Soft metrics are diagnostic, not decision-making metrics.</p>
+  </div>
+
+  <div class="tw">
+    <table>
+      <thead>
+        <tr><th>Rule</th><th>Decision</th><th>Why</th></tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td class="nm">Primary metric</td>
+          <td>Checkout CVR</td>
+          <td>The page’s strategic job is direct conversion, not email capture or scroll depth</td>
+        </tr>
+        <tr>
+          <td class="nm">Minimum run time</td>
+          <td>3 weeks</td>
+          <td>Short reads create false confidence on a low-base-rate event</td>
+        </tr>
+        <tr>
+          <td class="nm">Ship threshold</td>
+          <td>+15% minimum, +25% strong</td>
+          <td>This is large enough to matter against the target gap</td>
+        </tr>
+        <tr>
+          <td class="nm">Stop threshold</td>
+          <td>–10% or worse</td>
+          <td>We should not let a harmful variant linger on a load-bearing page</td>
+        </tr>
+        <tr>
+          <td class="nm">If inconclusive</td>
+          <td>Iterate or extend, do not declare victory</td>
+          <td>Flat tests do not solve September risk</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="ins ia">
+    <div class="ins-l">One important discipline</div>
+    <p>Do not over-credit hero tests for gains created elsewhere in the funnel. If Wave 1 lifts ZIP starts but checkout start stays flat, the page is earning attention better, not selling better. That still matters, but it is not the same as solving the business problem.</p>
+  </div>
+</div>
+
+<div class="sec" id="gates">
+  <div class="ey">Operating cadence</div>
+  <h2 class="st">Decision gates</h2>
+  <p class="ss">These dates align the testing plan to the growth plan. The key gate is whether /our-menu is clearly on a path to 0.45% by mid-May.</p>
+
+  <div class="gate">
+    <div class="gate-date">This week</div>
+    <div class="gate-body">
+      <h4>Launch Wave 1</h4>
+      <p>Instrument the page fully, then launch Experiment 1. Build Experiment 2 in parallel so there is no idle time between reads.</p>
+      <div class="gate-tags">
+        <span class="badge b-go">Required</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="gate">
+    <div class="gate-date">May 1</div>
+    <div class="gate-body">
+      <h4>Directional read</h4>
+      <p>Check whether the Wave 1 winner is trending meaningfully positive. If a variant is clearly worse, stop it. If a variant is positive, let it continue.</p>
+      <div class="gate-tags">
+        <span class="badge b-mid">Directional only</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="gate">
+    <div class="gate-date">May 15</div>
+    <div class="gate-body">
+      <h4>Critical go / no-go read</h4>
+      <p>If Wave 1 has delivered a credible lift, ship it and move immediately into Wave 2. If it has not, the page remains a September risk and we need either a stronger Wave 1 variant or a named fallback lever.</p>
+      <div class="gate-tags">
+        <span class="badge b-pri">Critical</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="gate">
+    <div class="gate-date">Jun 1</div>
+    <div class="gate-body">
+      <h4>Wave 2 live</h4>
+      <p>Move into meal-card and menu-bridge tests. If Wave 1 won, Wave 2 now compounds on a stronger first impression.</p>
+    </div>
+  </div>
+
+  <div class="gate">
+    <div class="gate-date">Jun 30</div>
+    <div class="gate-body">
+      <h4>Cumulative lift read</h4>
+      <p>Assess whether /our-menu is now on a credible path to 0.45%. If yes, proceed to Wave 3 for upside and buffer. If no, the page remains load-bearing risk.</p>
+    </div>
+  </div>
+
+  <div class="gate">
+    <div class="gate-date">Aug 1</div>
+    <div class="gate-body">
+      <h4>September confidence check</h4>
+      <p>If the page is still below roughly 0.40% by this point, September remains exposed. At that stage, the focus shifts from experimentation to risk management.</p>
+    </div>
+  </div>
+</div>
+
+<div class="sec" id="summary">
+  <div class="ey">Reference</div>
+  <h2 class="st">One-page summary</h2>
+  <p class="ss">The condensed version for leadership or cross-functional handoff.</p>
+
+  <div class="op">
+    <div class="op-hdr">
+      <h2>CookUnity /our-menu — A/B Testing Plan</h2>
+      <p>Path 2 · direct conversion · target 0.32% → 0.45% → 0.47%</p>
+    </div>
+    <div class="op-grid">
+      <div class="op-cell full">
+        <div class="op-cl">Bottom line</div>
+        <div style="font-size:13px;color:var(--muted);line-height:1.65;">The page is not failing because people dislike the menu. It is underperforming because it does not make the value proposition, price logic, or next step clear enough for high-intent visitors. The testing plan fixes that in sequence: better first impression, better menu commerce, better decision guidance.</div>
+      </div>
+      <div class="op-cell">
+        <div class="op-cl">Primary goals</div>
+        <div class="oi">Hit 0.45% checkout CVR</div>
+        <div class="oi">Create a path to 0.47% if needed</div>
+        <div class="oi">Reduce September dependence on one single variant</div>
+      </div>
+      <div class="op-cell">
+        <div class="op-cl">Highest-priority tests</div>
+        <div class="oi">Hero: chef authority + speed + price</div>
+        <div class="oi">Hero: takeout replacement framing</div>
+        <div class="oi">Menu-first variant</div>
+        <div class="oi">Add to box on meal cards</div>
+      </div>
+      <div class="op-cell">
+        <div class="op-cl">What success looks like</div>
+        <div class="oi">Wave 1 delivers +15% to +25%</div>
+        <div class="oi">Wave 2 adds +10% to +15%</div>
+        <div class="oi">Wave 3 creates buffer or stretch lift</div>
+      </div>
+      <div class="op-cell">
+        <div class="op-cl">Critical dates</div>
+        <div class="oi">This week: launch Wave 1</div>
+        <div class="oi">May 15: critical read</div>
+        <div class="oi">Jun 1: Wave 2 live</div>
+        <div class="oi">Aug 1: confidence check</div>
+      </div>
+      <div class="op-cell">
+        <div class="op-cl">Decision rule</div>
+        <div class="oi">Ship at +15% minimum</div>
+        <div class="oi">Scale hard at +25%+</div>
+        <div class="oi">Escalate risk if no meaningful lift by May 15</div>
+      </div>
+    </div>
+    <div class="op-foot">
+      <p><strong style="color:var(--ink)">Final read:</strong> /our-menu should stop behaving like a catalog and start behaving like a decision engine. That is the actual purpose of this testing plan.</p>
+    </div>
+  </div>
+</div>
+
+</div>
+<script>
+function show(id) {
+  document.querySelectorAll('.sec').forEach(s => s.classList.remove('on'));
+  document.querySelectorAll('.nb').forEach(b => b.classList.remove('active'));
+  document.getElementById(id).classList.add('on');
+  const map = ['overview','diagnosis','roadmap','experiments','protocol','gates','summary'];
+  document.querySelectorAll('.nb')[map.indexOf(id)]?.classList.add('active');
+}
+</script>
+</body>
+</html>
